@@ -1,4 +1,4 @@
-import mongoose, { ConnectOptions } from 'mongoose';
+import mongoose from 'mongoose';
 
 /**
  * @function connectDB
@@ -7,8 +7,6 @@ import mongoose, { ConnectOptions } from 'mongoose';
  */
 const connectDB = async (): Promise<void> => {
     try {
-        // The `ConnectOptions` type is imported for clarity, though Mongoose often infers options now.
-        // We ensure process.env.MONGO_URI is treated as a string or defaults.
         const mongoUri: string = process.env.MONGO_URI || 'mongodb://localhost:27017/bookit_db';
 
         const conn = await mongoose.connect(mongoUri);

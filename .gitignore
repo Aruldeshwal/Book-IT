@@ -1,12 +1,12 @@
 # .gitignore content for a fullstack MERN project
 
 # Dependency directories
-/node_modules
+node_modules/
 
 # Build output directories
-/bookit-backend/dist
-/bookit-frontend/dist
-/bookit-frontend/build
+bookit-backend/dist/
+bookit-frontend/dist/
+bookit-frontend/build/
 
 # Environment variables (Crucial for security!)
 .env

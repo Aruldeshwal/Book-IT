@@ -1,17 +1,13 @@
-import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import Experience, { ISlot } from '../models/ExperienceModel'; 
+import connectDB from '../config/db';
+import Booking from '../models/BookingModel';
+import Experience, { ISlot } from '../models/ExperienceModel';
+import { getFutureUtcDate } from '../utils/dateUtils';
 
 dotenv.config();
 
-// Helper to generate a future date string (e.g., today + N days)
-const getFutureDate = (days: number): Date => {
-    const date = new Date();
-    date.setDate(date.getDate() + days);
-    // Zero out time components to keep the date consistent (00:00:00Z)
-    date.setHours(0, 0, 0, 0); 
-    return date;
-};
+// Helper to generate a future UTC midnight date N days from today
+const getFutureDate = (days: number): Date => getFutureUtcDate(days);
 
 // --- Mock Data: Experiences and Slots ---
 const experiencesData = [
@@ -116,32 +112,19 @@ const experiencesData = [
     }
 ];
 
-// --- Database Connection and Seeding Logic ---
-
-const connectDB = async () => {
-    try {
-        // Use the environment variable for Mongo URI
-        const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/bookit_db');
-        console.log(`\n💎 MongoDB Connected: ${conn.connection.host}`);
-    } catch (error: any) {
-        console.error(`\n🚨 Error connecting to MongoDB: ${error.message}`);
-        process.exit(1);
-    }
-};
-
 const importData = async () => {
     await connectDB();
     try {
-        // Obliterate the existing collection with extreme prejudice (drop all data)
-        await Experience.deleteMany({}); 
+        await Booking.deleteMany({});
+        await Experience.deleteMany({});
 
-        // Insert the new, respectable data
         await Experience.insertMany(experiencesData);
 
-        console.log('✅ Data Imported with utmost success! The catalogue is replenished with refined experiences.');
-        process.exit();
-    } catch (error: any) {
-        console.error(`\n❌ A deplorable data importation failure: ${error.message}`);
+        console.log('Data imported successfully.');
+        process.exit(0);
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        console.error(`Data import failure: ${errorMessage}`);
         process.exit(1);
     }
 };

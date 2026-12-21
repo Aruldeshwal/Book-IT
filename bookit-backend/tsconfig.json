@@ -9,16 +9,15 @@
     "allowSyntheticDefaultImports": true,
     "strict": true,
     "skipLibCheck": true,
-     "typeRoots": [
-      "./node_modules/@types" // This must be the primary path
+    "typeRoots": [
+      "./node_modules/@types"
     ],
     "types": [
-      "node", 
-      "cors", 
-      "dotenv",
+      "node",
+      "cors",
       "express"
-    ],
+    ]
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "src/**/*.test.ts"]
 }
