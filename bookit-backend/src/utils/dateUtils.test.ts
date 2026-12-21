@@ -14,11 +14,11 @@ test('toUtcDateKey parses valid dates and rejects invalid ones', () => {
     assert.equal(toUtcDateKey('not-a-date'), null);
 });
 
-test('getFutureUtcDate returns UTC midnight N days ahead', () => {
-    const d = getFutureUtcDate(3);
-    assert.equal(d.getUTCHours(), 0);
-    assert.equal(d.getUTCMinutes(), 0);
-    assert.equal(d.getUTCSeconds(), 0);
+test('getFutureUtcDate returns UTC midnight N days ahead in IST', () => {
+    // 2026-12-21 20:00 UTC === 2026-12-22 01:30 IST -> +3 days in IST is 2026-12-25
+    const lateUtcNow = new Date(Date.UTC(2026, 11, 21, 20, 0, 0));
+    const d = getFutureUtcDate(3, lateUtcNow);
+    assert.equal(d.toISOString(), '2026-12-25T00:00:00.000Z');
 });
 
 test('parseTimeToMinutes parses 12-hour times accurately', () => {

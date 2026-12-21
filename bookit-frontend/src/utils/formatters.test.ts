@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     formatCurrency,
+    formatUtcDateDisplay,
+    formatUtcDateParts,
     formatUtcDateShort,
     generateIdempotencyKey,
     getSlotStartUtcMs,
@@ -39,4 +41,9 @@ test('isSlotInPast checks IST slot start time and generateIdempotencyKey yields 
     const k1 = generateIdempotencyKey();
     const k2 = generateIdempotencyKey();
     assert.ok(k1.length > 0 && k2.length > 0 && k1 !== k2);
+
+    const parts = formatUtcDateParts('2026-12-24');
+    assert.equal(parts.weekday, 'Thu');
+    assert.equal(parts.monthDay, 'Dec 24');
+    assert.equal(formatUtcDateDisplay('2026-12-24T00:00:00.000Z'), 'Thu, Dec 24, 2026');
 });

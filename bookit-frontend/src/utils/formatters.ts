@@ -2,7 +2,7 @@ export const TAX_RATE = 0.06;
 const IST_OFFSET_MS = 330 * 60 * 1000; // GMT+05:30
 
 export const FALLBACK_IMAGE_URL =
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23E5E7EB'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%236B7280' font-family='Arial, sans-serif' font-size='20'%3EImage unavailable%3C/text%3E%3C/svg%3E";
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23FEF7DC'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2392400E' font-family='Arial, sans-serif' font-size='20'%3EImage unavailable%3C/text%3E%3C/svg%3E";
 
 export const roundCurrency = (amount: number): number => {
     return Math.round(amount * 100) / 100;
@@ -30,9 +30,38 @@ export const formatUtcDateShort = (dateKey: string): string => {
     if (Number.isNaN(parsed.getTime())) {
         return dateKey;
     }
-    return parsed.toLocaleDateString(undefined, {
+    return parsed.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
+        timeZone: 'UTC',
+    });
+};
+
+export const formatUtcDateParts = (dateKey: string): { weekday: string; monthDay: string } => {
+    const parsed = new Date(`${dateKey}T00:00:00.000Z`);
+    if (Number.isNaN(parsed.getTime())) {
+        return { weekday: '', monthDay: dateKey };
+    }
+    const weekday = parsed.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+    const monthDay = parsed.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+    });
+    return { weekday, monthDay };
+};
+
+export const formatUtcDateDisplay = (value: string | Date): string => {
+    const dateKey = toUtcDateKey(value);
+    if (!dateKey) {
+        return '';
+    }
+    const parsed = new Date(`${dateKey}T00:00:00.000Z`);
+    return parsed.toLocaleDateString('en-US', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
         timeZone: 'UTC',
     });
 };

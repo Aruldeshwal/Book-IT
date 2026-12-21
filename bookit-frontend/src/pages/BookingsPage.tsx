@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { Calendar, Clock, Search, Users } from 'lucide-react';
 import { cancelBooking, fetchBookingById, fetchBookingsByEmail } from '../api/apiService';
 import type { BookingExperienceSummary, BookingRecord } from '../api/apiService';
 import ImageWithFallback from '../components/ImageWithFallback';
-import { formatCurrency, isSlotInPast, toUtcDateKey } from '../utils/formatters';
+import { formatCurrency, formatUtcDateDisplay, isSlotInPast } from '../utils/formatters';
 
 const getExperienceInfo = (exp: BookingExperienceSummary | string | undefined) => {
     if (exp && typeof exp === 'object') {
@@ -78,43 +79,58 @@ const BookingsPage: React.FC = () => {
     };
 
     return (
-        <div className="max-w-3xl mx-auto py-4 space-y-6 font-sans text-[#161616]">
-            <div className="flex items-center justify-between gap-4">
-                <h1 className="text-2xl font-medium">My Bookings</h1>
+        <div className="max-w-3xl mx-auto py-2 sm:py-4 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="font-[var(--font-display)] text-2xl sm:text-3xl font-bold text-[#18181B]">
+                        My Bookings
+                    </h1>
+                    <p className="text-sm text-stone-500 mt-1">
+                        View your upcoming reservations or cancel a slot.
+                    </p>
+                </div>
                 <Link
                     to="/"
-                    className="text-sm font-medium text-[#161616] underline hover:opacity-80"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-white border border-stone-200 hover:border-amber-300 text-sm font-semibold text-[#18181B] transition"
                 >
                     Browse Experiences
                 </Link>
             </div>
 
-            <form onSubmit={handleLookup} className="bg-[#EFEFEF] p-4 sm:p-6 rounded-xl flex flex-col sm:flex-row gap-3">
-                <input
-                    type="text"
-                    aria-label="Email or Booking Ref ID"
-                    value={lookupValue}
-                    onChange={(e) => setLookupValue(e.target.value)}
-                    placeholder="Enter your email address or Booking Ref ID"
-                    className="flex-1 bg-[#DDDDDD] rounded-md px-4 h-[42px] text-sm placeholder-[#727272] focus:outline-none focus:ring-1 focus:ring-[#FFD643]"
-                />
+            <form
+                onSubmit={handleLookup}
+                className="bg-white border border-amber-200/90 p-4 sm:p-5 rounded-2xl shadow-2xs flex flex-col sm:flex-row gap-3"
+            >
+                <div className="relative flex-1 flex items-center">
+                    <Search className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+                    <input
+                        type="text"
+                        aria-label="Email or Booking Ref ID"
+                        value={lookupValue}
+                        onChange={(e) => setLookupValue(e.target.value)}
+                        placeholder="Enter your email address or Booking Ref ID"
+                        className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl pl-10 pr-4 text-sm text-[#18181B] placeholder:text-stone-400 focus:bg-white focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-200/60 transition"
+                    />
+                </div>
                 <button
                     type="submit"
                     disabled={loading}
-                    className="bg-[#FFD643] hover:bg-[#FFC000] text-[#161616] font-medium text-sm px-6 h-[42px] rounded-lg transition disabled:opacity-50 cursor-pointer"
+                    className="min-h-[44px] bg-[#FFD643] hover:bg-[#F5C316] text-[#18181B] font-semibold text-sm px-6 rounded-xl transition disabled:opacity-50 cursor-pointer shrink-0"
                 >
                     {loading ? 'Searching...' : 'Find Bookings'}
                 </button>
             </form>
 
             {errorMsg && (
-                <p className="text-sm text-red-600">{errorMsg}</p>
+                <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm font-medium text-red-700">
+                    {errorMsg}
+                </div>
             )}
 
             {searched && !loading && !errorMsg && bookings.length === 0 && (
-                <p className="text-sm text-[#6C6C6C] text-center py-8">
+                <div className="bg-white border border-stone-200 rounded-2xl p-8 text-center text-sm text-stone-500">
                     No bookings found for "{lookupValue.trim()}".
-                </p>
+                </div>
             )}
 
             <div className="space-y-4">
@@ -128,21 +144,23 @@ const BookingsPage: React.FC = () => {
                     return (
                         <div
                             key={booking._id}
-                            className="bg-[#F0F0F0] rounded-xl p-4 shadow-sm flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
+                            className="bg-white border border-stone-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
                         >
                             <div className="flex items-start gap-4">
                                 {exp.image && (
                                     <ImageWithFallback
                                         src={exp.image}
                                         alt={exp.title}
-                                        className="w-20 h-20 rounded-lg object-cover shrink-0"
+                                        className="w-20 h-20 rounded-xl object-cover shrink-0 bg-amber-50"
                                     />
                                 )}
-                                <div className="space-y-1 text-sm">
+                                <div className="space-y-1.5 text-sm">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <h2 className="text-base font-medium text-[#161616]">{exp.title}</h2>
+                                        <h2 className="font-[var(--font-display)] text-base font-bold text-[#18181B]">
+                                            {exp.title}
+                                        </h2>
                                         <span
-                                            className={`px-2 py-0.5 rounded text-xs font-medium capitalize ${
+                                            className={`px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
                                                 isCancelled
                                                     ? 'bg-red-100 text-red-700'
                                                     : 'bg-green-100 text-green-700'
@@ -151,19 +169,33 @@ const BookingsPage: React.FC = () => {
                                             {booking.status}
                                         </span>
                                     </div>
-                                    <p className="text-[#656565]">
-                                        {toUtcDateKey(booking.slotDate)} · {booking.slotTime} · Qty: {booking.quantity}
-                                    </p>
-                                    <p className="text-xs text-[#656565]">
-                                        Ref: <span className="font-mono">{booking._id}</span> · Total: {formatCurrency(booking.finalPrice, 2)}
+                                    <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-stone-600">
+                                        <span className="inline-flex items-center gap-1">
+                                            <Calendar className="w-3.5 h-3.5 text-amber-600" />
+                                            {formatUtcDateDisplay(booking.slotDate)}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1">
+                                            <Clock className="w-3.5 h-3.5 text-amber-600" />
+                                            {booking.slotTime}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1">
+                                            <Users className="w-3.5 h-3.5 text-amber-600" />
+                                            {booking.quantity}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-stone-500">
+                                        Ref: <span className="font-mono text-[#18181B]">{booking._id}</span> · Total:{' '}
+                                        <span className="font-semibold text-[#18181B]">
+                                            {formatCurrency(booking.finalPrice, 2)}
+                                        </span>
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2 self-end sm:self-center">
+                            <div className="flex items-center gap-2.5 self-stretch sm:self-center">
                                 <Link
                                     to={`/result/${booking._id}`}
-                                    className="px-3 py-1.5 rounded-md bg-[#E3E3E3] text-xs font-medium text-[#161616] hover:opacity-80"
+                                    className="flex-1 sm:flex-initial inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs sm:text-sm font-semibold text-[#18181B] transition"
                                 >
                                     Details
                                 </Link>
@@ -172,7 +204,7 @@ const BookingsPage: React.FC = () => {
                                         type="button"
                                         onClick={() => handleCancel(booking._id)}
                                         disabled={cancellingId === booking._id}
-                                        className="px-3 py-1.5 rounded-md bg-red-600 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+                                        className="flex-1 sm:flex-initial inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-red-600 hover:bg-red-700 text-xs sm:text-sm font-semibold text-white disabled:opacity-50 cursor-pointer transition"
                                     >
                                         {cancellingId === booking._id ? 'Cancelling...' : 'Cancel'}
                                     </button>

@@ -21,11 +21,13 @@ export const getTodayIstDateKey = (now: Date = new Date()): string => {
 };
 
 /**
- * Creates a Date set to UTC midnight N days from today (UTC).
+ * Creates a Date set to UTC midnight representing N calendar days from today in IST.
  */
-export const getFutureUtcDate = (daysFromToday: number): Date => {
-    const now = new Date();
-    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysFromToday));
+export const getFutureUtcDate = (daysFromToday: number, now: Date = new Date()): Date => {
+    const istNow = new Date(now.getTime() + IST_OFFSET_MS);
+    return new Date(
+        Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + daysFromToday)
+    );
 };
 
 /**
