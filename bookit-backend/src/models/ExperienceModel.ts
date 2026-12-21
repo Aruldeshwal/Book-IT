@@ -9,7 +9,7 @@ export interface ISlot {
     isAvailable: boolean;
 }
 
-export interface IExperience extends Document {
+export interface IExperience extends Document<mongoose.Types.ObjectId> {
     title: string;
     description: string;
     price: number;
@@ -19,7 +19,7 @@ export interface IExperience extends Document {
     slots: ISlot[];
 }
 
-const SlotSchema: Schema = new Schema({
+const SlotSchema = new Schema<ISlot>({
     date: { type: Date, required: true },
     time: { type: String, required: true },
     capacity: { type: Number, required: true, default: 10 },
@@ -27,7 +27,7 @@ const SlotSchema: Schema = new Schema({
     isAvailable: { type: Boolean, required: true, default: true },
 });
 
-const ExperienceSchema: Schema = new Schema(
+const ExperienceSchema = new Schema<IExperience>(
     {
         title: { type: String, required: true, index: true },
         description: { type: String, required: true },

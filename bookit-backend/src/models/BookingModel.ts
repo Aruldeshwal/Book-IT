@@ -2,8 +2,8 @@ import mongoose, { Schema, Document } from 'mongoose';
 
 export type BookingStatus = 'confirmed' | 'cancelled';
 
-export interface IBooking extends Document {
-    experienceId: mongoose.Schema.Types.ObjectId;
+export interface IBooking extends Document<mongoose.Types.ObjectId> {
+    experienceId: mongoose.Types.ObjectId;
     slotDate: Date;
     slotTime: string;
     quantity: number;
@@ -20,9 +20,9 @@ export interface IBooking extends Document {
     idempotencyKey?: string;
 }
 
-const BookingSchema: Schema = new Schema(
+const BookingSchema = new Schema<IBooking>(
     {
-        experienceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Experience', required: true, index: true },
+        experienceId: { type: Schema.Types.ObjectId, ref: 'Experience', required: true, index: true },
         slotDate: { type: Date, required: true },
         slotTime: { type: String, required: true },
         quantity: { type: Number, required: true, min: 1 },

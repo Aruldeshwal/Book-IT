@@ -188,7 +188,7 @@ router.post('/', async (req, res) => {
 
         try {
             const booking = await Booking.create({
-                experienceId: experience._id,
+                experienceId: new mongoose.Types.ObjectId(String(experience._id)),
                 slotDate: slot.date,
                 slotTime: normalizedSlotTime,
                 quantity,
